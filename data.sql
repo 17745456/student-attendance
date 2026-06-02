@@ -1,0 +1,2 @@
+-- Data initialization is handled by DataInitializer.java (CommandLineRunner)
+-- This file is kept as a fallback for schema initialization
