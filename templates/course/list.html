@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">课程管理</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>课程管理</h2>
+        <a th:href="@{/course/add}" class="btn btn-primary"><i class="fas fa-plus"></i> 添加课程</a>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/course/list}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="keyword"
+                           th:value="${keyword}" placeholder="课程名或编号搜索...">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="className"
+                           th:value="${className}" placeholder="班级名称...">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-primary"><i class="fas fa-search"></i> 搜索</button>
+                    <a th:href="@{/course/list}" class="btn btn-outline-secondary">重置</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>课程编号</th>
+                        <th>课程名称</th>
+                        <th>班级</th>
+                        <th>教师ID</th>
+                        <th>教室</th>
+                        <th>上课日(周几)</th>
+                        <th>周次</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${courses == null or courses.empty}">
+                        <td colspan="8" class="text-center text-muted">暂无课程数据</td>
+                    </tr>
+                    <tr th:each="course : ${courses}">
+                        <td th:text="${course.courseId}">CS101</td>
+                        <td th:text="${course.courseName}">Java程序设计</td>
+                        <td th:text="${course.className}">计算机一班</td>
+                        <td th:text="${course.teacherId}">1</td>
+                        <td th:text="${course.classroomName}">A101</td>
+                        <td th:text="${course.weekday}">1</td>
+                        <td th:text="${course.startWeek + '-' + course.endWeek}">1-16</td>
+                        <td>
+                            <a th:href="@{/course/edit/{id}(id=${course.courseId})}" class="btn btn-sm btn-info">编辑</a>
+                            <a th:href="@{/course/delete/{id}(id=${course.courseId})}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('确定要删除该课程吗？')">删除</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <nav th:if="${totalPages > 1}">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/course/list(page=${currentPage - 1}, keyword=${keyword}, className=${className})}">上一页</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link" th:href="@{/course/list(page=${i}, keyword=${keyword}, className=${className})}" th:text="${i}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/course/list(page=${currentPage + 1}, keyword=${keyword}, className=${className})}">下一页</a>
+                    </li>
+                </ul>
+            </nav>
+            <p class="text-muted text-center">共 <span th:text="${totalElements}">0</span> 条记录</p>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

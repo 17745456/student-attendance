@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">仪表盘</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <h2 class="mb-4">欢迎回来，<span sec:authentication="name"></span>！</h2>
+
+    <div class="row">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-graduate fa-3x mb-2"></i>
+                    <h5 class="card-title">学生总数</h5>
+                    <h2 th:text="${studentCount}">0</h2>
+                </div>
+                <div class="card-footer text-center">
+                    <a th:href="@{/student/list}" class="text-white text-decoration-none">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-3x mb-2"></i>
+                    <h5 class="card-title">课程总数</h5>
+                    <h2 th:text="${courseCount}">0</h2>
+                </div>
+                <div class="card-footer text-center">
+                    <a th:href="@{/course/list}" class="text-white text-decoration-none">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-clipboard-check fa-3x mb-2"></i>
+                    <h5 class="card-title">考勤记录</h5>
+                    <h2 th:text="${attendanceCount}">0</h2>
+                </div>
+                <div class="card-footer text-center">
+                    <a th:href="@{/attendance/list}" class="text-white text-decoration-none">查看详情 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-chalkboard-teacher fa-3x mb-2"></i>
+                    <h5 class="card-title">教师数量</h5>
+                    <h2 th:text="${teacherCount}">0</h2>
+                </div>
+                <div class="card-footer text-center">
+                    <span class="text-white">管理员: <strong th:text="${adminCount}">0</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-question-circle"></i> 快速操作</h5></div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/student/add}" class="btn btn-outline-primary"><i class="fas fa-plus"></i> 添加学生</a>
+                        <a th:href="@{/course/add}" class="btn btn-outline-success"><i class="fas fa-plus"></i> 添加课程</a>
+                        <a th:href="@{/attendance/add}" class="btn btn-outline-info"><i class="fas fa-plus"></i> 添加考勤记录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light"><h5 class="mb-0"><i class="fas fa-info-circle"></i> 系统信息</h5></div>
+                <div class="card-body">
+                    <p><strong>系统名称：</strong>考勤管理系统</p>
+                    <p><strong>技术栈：</strong>Spring Boot 3 + Spring Security + JPA + Thymeleaf + Bootstrap 5</p>
+                    <p><strong>数据库：</strong>MySQL 8.0 / H2</p>
+                    <p><strong>开发环境：</strong>JDK 17 + Maven + IntelliJ IDEA</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

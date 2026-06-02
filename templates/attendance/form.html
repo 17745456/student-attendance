@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">考勤记录</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="card" style="max-width: 700px; margin: 0 auto;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">添加考勤记录</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/attendance/save}" method="post" th:object="${attendance}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">学号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{studentId}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">学生姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{studentName}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">课程 <span class="text-danger">*</span></label>
+                        <select class="form-select" th:field="*{courseId}" required>
+                            <option value="">请选择课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.courseId}"
+                                    th:text="${c.courseName + ' (' + c.courseId + ')'}">课程</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">考勤状态</label>
+                        <select class="form-select" th:field="*{status}">
+                            <option value="NORMAL">正常</option>
+                            <option value="LATE">迟到</option>
+                            <option value="EARLY">早退</option>
+                            <option value="ABSENT">缺勤</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">座位行</label>
+                        <input type="number" class="form-control" th:field="*{seatRow}" min="1">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">座位列</label>
+                        <input type="number" class="form-control" th:field="*{seatCol}" min="1">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                    <a th:href="@{/attendance/list}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

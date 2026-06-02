@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">请假审批</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-tasks"></i> 请假审批</h2>
+        <a th:href="@{/leave/list}" class="btn btn-outline-secondary">
+            <i class="fas fa-list"></i> 查看记录
+        </a>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-times-circle"></i> <span th:text="${errorMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/leave/manage}" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" name="status">
+                        <option value="">全部状态</option>
+                        <option value="PENDING" th:selected="${status == 'PENDING'}">待审批</option>
+                        <option value="APPROVED" th:selected="${status == 'APPROVED'}">已批准</option>
+                        <option value="REJECTED" th:selected="${status == 'REJECTED'}">已拒绝</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary"><i class="fas fa-search"></i> 搜索</button>
+                    <a th:href="@{/leave/manage}" class="btn btn-outline-secondary">重置</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>学号</th>
+                        <th>姓名</th>
+                        <th>课程</th>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>原因</th>
+                        <th>状态</th>
+                        <th>审批</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${leaves == null or leaves.empty}">
+                        <td colspan="8" class="text-center text-muted py-4">暂无请假记录</td>
+                    </tr>
+                    <tr th:each="l : ${leaves}">
+                        <td th:text="${l.studentId}"></td>
+                        <td th:text="${l.studentName}"></td>
+                        <td th:text="${l.courseId != null ? l.courseId : '-'}"></td>
+                        <td th:text="${#temporals.format(l.startTime, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td th:text="${#temporals.format(l.endTime, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <span th:text="${#strings.length(l.reason) > 20 ? #strings.substring(l.reason, 0, 20) + '...' : l.reason}"
+                                  th:title="${l.reason}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${l.status == 'PENDING'}" class="badge bg-warning text-dark">待审批</span>
+                            <span th:if="${l.status == 'APPROVED'}" class="badge bg-success">已批准</span>
+                            <span th:if="${l.status == 'REJECTED'}" class="badge bg-danger">已拒绝</span>
+                        </td>
+                        <td>
+                            <div th:if="${l.status == 'PENDING'}" class="d-flex gap-1">
+                                <form th:action="@{/leave/approve/{id}(id=${l.id})}" method="post" style="display:inline">
+                                    <input type="hidden" name="approved" value="true">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            onclick="return confirm('确认批准该请假申请？')">批准</button>
+                                </form>
+                                <form th:action="@{/leave/approve/{id}(id=${l.id})}" method="post" style="display:inline">
+                                    <input type="hidden" name="approved" value="false">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('确认拒绝该请假申请？')">拒绝</button>
+                                </form>
+                            </div>
+                            <small th:unless="${l.status == 'PENDING'}" class="text-muted"
+                                   th:text="${l.approvalTime != null ? #temporals.format(l.approvalTime, 'MM-dd HH:mm') : ''}"></small>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <nav th:if="${totalPages > 1}">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/leave/manage(page=${currentPage - 1}, status=${status})}">上一页</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                        th:classappend="${i == currentPage} ? 'active'">
+                        <a class="page-link" th:href="@{/leave/manage(page=${i}, status=${status})}" th:text="${i}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/leave/manage(page=${currentPage + 1}, status=${status})}">下一页</a>
+                    </li>
+                </ul>
+            </nav>
+            <p class="text-muted text-center">共 <span th:text="${totalElements}">0</span> 条记录</p>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

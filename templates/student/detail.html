@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">学生详情</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4" th:if="${student != null}">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-user-graduate"></i> 学生详情</h2>
+        <div>
+            <a th:href="@{/student/edit/{id}(id=${student.id})}" class="btn btn-primary me-1">
+                <i class="fas fa-edit"></i> 编辑
+            </a>
+            <a th:href="@{/student/list}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> 返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><span th:text="${student.name}"></span> 的基本信息</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr><th class="table-light" style="width:150px">学号</th><td th:text="${student.studentId}"></td></tr>
+                <tr><th class="table-light">姓名</th><td th:text="${student.name}"></td></tr>
+                <tr><th class="table-light">性别</th><td th:text="${student.gender}"></td></tr>
+                <tr><th class="table-light">班级</th><td th:text="${student.className}"></td></tr>
+                <tr><th class="table-light">手机</th><td th:text="${student.phone}"></td></tr>
+                <tr><th class="table-light">邮箱</th><td th:text="${student.email}"></td></tr>
+                <tr><th class="table-light">状态</th>
+                    <td>
+                        <span th:if="${student.status == 1}" class="badge bg-success">正常</span>
+                        <span th:unless="${student.status == 1}" class="badge bg-danger">禁用</span>
+                    </td>
+                </tr>
+                <tr><th class="table-light">创建时间</th><td th:text="${student.createTime}"></td></tr>
+                <tr><th class="table-light">更新时间</th><td th:text="${student.updateTime}"></td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4" th:unless="${student != null}">
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i> 学生信息不存在
+    </div>
+    <a th:href="@{/student/list}" class="btn btn-secondary">返回列表</a>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

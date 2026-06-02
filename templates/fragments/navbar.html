@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/dashboard}"><i class="fas fa-check-circle"></i> 考勤管理系统</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/dashboard}"><i class="fas fa-tachometer-alt"></i> 仪表盘</a>
+                </li>
+                <!-- 教师和管理员可见 -->
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')">
+                    <a class="nav-link" th:href="@{/student/list}"><i class="fas fa-user-graduate"></i> 学生管理</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')">
+                    <a class="nav-link" th:href="@{/course/list}"><i class="fas fa-book"></i> 课程管理</a>
+                </li>
+                <!-- 所有人可见 -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/attendance/list}"><i class="fas fa-clipboard-check"></i> 考勤记录</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/attendance/checkIn}"><i class="fas fa-clock"></i> 考勤打卡</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'TEACHER')">
+                    <a class="nav-link" th:href="@{/attendance/import}"><i class="fas fa-upload"></i> 批量导入</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/attendance/statistics}"><i class="fas fa-chart-bar"></i> 考勤统计</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/leave/list}"><i class="fas fa-file-medical-alt"></i> 请假管理</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/user/list}"><i class="fas fa-users-cog"></i> 用户管理</a>
+                </li>
+            </ul>
+            <div class="navbar-nav">
+                <span class="navbar-text text-white me-3">
+                    <i class="fas fa-user"></i> <span sec:authentication="name"></span>
+                    <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger">管理员</span>
+                    <span sec:authorize="hasRole('TEACHER')" class="badge bg-info">教师</span>
+                    <span sec:authorize="hasRole('STUDENT')" class="badge bg-success">学生</span>
+                </span>
+                <a class="btn btn-outline-light btn-sm" th:href="@{/logout}">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

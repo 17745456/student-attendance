@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">考勤管理系统 - 登录</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .login-card { max-width: 420px; margin: 10vh auto 0; }
+        .card { border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .card-header { border-radius: 15px 15px 0 0 !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="login-card">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0">考勤管理系统</h3>
+            </div>
+            <div class="card-body p-4">
+                <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
+                <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+                <div th:if="${param.logout}" class="alert alert-info">您已成功退出系统</div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="username"
+                               name="username" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password"
+                               name="password" placeholder="请输入密码" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">登录</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <span>还没有账号？</span>
+                    <a th:href="@{/register}">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">考勤打卡</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-clock"></i> 考勤打卡</h2>
+        <a th:href="@{/attendance/list}" class="btn btn-outline-secondary">
+            <i class="fas fa-list"></i> 查看记录
+        </a>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+    </div>
+
+    <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-times-circle"></i> <span th:text="${errorMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${courses == null or courses.empty}">
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">考勤打卡</h4>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="fas fa-info-circle fa-3x text-muted mb-3"></i>
+                <p class="text-muted">暂未找到您选修的课程，请联系教师确认选课信息。</p>
+            </div>
+        </div>
+    </div>
+
+    <div th:unless="${courses == null or courses.empty}">
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-check-circle"></i> 考勤打卡</h4>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/attendance/checkIn}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">选择课程 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="courseId" required>
+                            <option value="">请选择课程</option>
+                            <option th:each="course : ${courses}"
+                                    th:value="${course.courseId}"
+                                    th:text="${course.courseName + ' - ' + course.className}">
+                                Java程序设计 - 2023级软件工程1班
+                            </option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">打卡时间</label>
+                        <input type="text" class="form-control"
+                               th:value="${#temporals.format(now, 'yyyy-MM-dd HH:mm:ss')}"
+                               readonly>
+                        <div class="form-text text-muted">当前时间，系统自动填充</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="remark" rows="3"
+                                  placeholder="可选：填写备注信息..."></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>打卡规则：</strong>
+                        <ul class="mb-0 mt-1">
+                            <li>只能在课程开始前 <strong>15分钟</strong> 至开始后 <strong>30分钟</strong> 内打卡</li>
+                            <li>上课时间后打卡将被标记为<strong>迟到</strong></li>
+                        </ul>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle"></i> 提交打卡
+                        </button>
+                        <a th:href="@{/dashboard}" class="btn btn-secondary">返回首页</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">批量导入考勤</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="fas fa-upload"></i> 批量导入学生名单</h2>
+        <a th:href="@{/attendance/list}" class="btn btn-outline-secondary">
+            <i class="fas fa-list"></i> 查看记录
+        </a>
+    </div>
+
+    <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-times-circle"></i> <span th:text="${errorMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${importErrors != null and !importErrors.empty}" class="alert alert-warning">
+        <h6><i class="fas fa-exclamation-triangle"></i> 导入失败详情：</h6>
+        <ul class="mb-0" style="max-height: 200px; overflow-y: auto;">
+            <li th:each="err : ${importErrors}" th:text="${err}"></li>
+        </ul>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-upload"></i> 上传学生名单（Excel）</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/attendance/import}" method="post"
+                          enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">选择课程 <span class="text-danger">*</span></label>
+                            <select class="form-select" name="courseId" required>
+                                <option value="">请选择课程</option>
+                                <option th:each="c : ${courses}" th:value="${c.courseId}"
+                                        th:text="${c.courseName + ' - ' + c.className}">课程</option>
+                            </select>
+                            <div class="form-text">选择本次名单对应的课程，系统将自动创建考勤记录</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">选择Excel文件 <span class="text-danger">*</span></label>
+                            <input type="file" class="form-control" name="file"
+                                   accept=".xlsx,.xls" required>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> 支持 .xlsx / .xls，大小不超过 <strong>10MB</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> 上传并导入
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">清空</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Excel格式说明</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Excel文件应包含以下列（学生名单）：</p>
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr><th>列</th><th>字段</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>A</td><td>学号</td><td>必填</td></tr>
+                            <tr><td>B</td><td>姓名</td><td>必填，导入时自动同步</td></tr>
+                            <tr><td>C</td><td>性别</td><td>可选</td></tr>
+                            <tr><td>D</td><td>学院</td><td>可选</td></tr>
+                            <tr><td>E</td><td>年级</td><td>可选</td></tr>
+                            <tr><td>F</td><td>专业</td><td>可选</td></tr>
+                            <tr><td>G</td><td>班级</td><td>自动更新</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="alert alert-light mb-0">
+                        <i class="fas fa-lightbulb text-warning"></i>
+                        <strong>导入逻辑：</strong>新学生自动创建，已有学生自动更新信息，统一生成<strong>正常</strong>考勤记录。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.size > 10 * 1024 * 1024) {
+            alert('文件大小超过10MB限制');
+            e.target.value = '';
+        }
+        const ext = file ? file.name.split('.').pop().toLowerCase() : '';
+        if (file && ext !== 'xlsx' && ext !== 'xls') {
+            alert('仅支持 .xlsx 和 .xls 格式');
+            e.target.value = '';
+        }
+    });
+</script>
+</body>
+</html>

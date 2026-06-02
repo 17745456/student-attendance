@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">课程信息</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.2/css/all.min.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <div class="card" style="max-width: 750px; margin: 0 auto;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><span th:text="${course.courseId != null} ? '编辑课程' : '添加课程'">课程信息</span></h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/course/save}" method="post" th:object="${course}">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">课程编号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{courseId}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">课程名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{courseName}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">班级 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" th:field="*{className}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">教师</label>
+                        <select class="form-select" th:field="*{teacherId}">
+                            <option value="">请选择教师</option>
+                            <option th:each="teacher : ${teachers}" th:value="${teacher.id}"
+                                    th:text="${teacher.realName + ' (' + teacher.username + ')'}">教师</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">教室</label>
+                        <input type="text" class="form-control" th:field="*{classroomName}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">上课日（周几）</label>
+                        <select class="form-select" th:field="*{weekday}">
+                            <option value="">请选择</option>
+                            <option value="1">周一</option>
+                            <option value="2">周二</option>
+                            <option value="3">周三</option>
+                            <option value="4">周四</option>
+                            <option value="5">周五</option>
+                            <option value="6">周六</option>
+                            <option value="7">周日</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">开始周次</label>
+                        <input type="number" class="form-control" th:field="*{startWeek}" min="1" max="20">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">结束周次</label>
+                        <input type="number" class="form-control" th:field="*{endWeek}" min="1" max="20">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                    <a th:href="@{/course/list}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
